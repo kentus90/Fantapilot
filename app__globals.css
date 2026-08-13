@@ -1,0 +1,786 @@
+:root {
+  --carta: #eaedf1;
+  --superficie: #ffffff;
+  --superficie-2: #f4f6f8;
+  --inchiostro: #0f141a;
+  --smorzato: #5b6672;
+  --linea: #d4d9e0;
+  --campo: #0b6e4f;
+  --campo-chiaro: #e3f1ec;
+  --ambra: #a76a05;
+  --ambra-chiaro: #fbf0dc;
+  --rosso: #ad2a1f;
+  --rosso-chiaro: #fbe6e3;
+  --dato: #1d4e89;
+
+  --font-numeri: "Helvetica Neue Condensed", "HelveticaNeue-CondensedBold",
+    "Arial Narrow", "Roboto Condensed", "Liberation Sans Narrow", Impact,
+    system-ui, sans-serif;
+  --font-corpo: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+
+  --r: 3px;
+  --ombra: 0 1px 0 rgba(15, 20, 26, 0.06), 0 1px 3px rgba(15, 20, 26, 0.07);
+}
+
+* { box-sizing: border-box; }
+
+/*
+ * Nessun font scaricato da internet: il progetto non deve dipendere dalla rete
+ * né per compilare né per funzionare. I numeri usano una faccia stretta già
+ * presente su Mac e Windows, che è la stessa vernacolare dei tabelloni sportivi.
+ */
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--carta);
+  color: var(--inchiostro);
+  font-family: var(--font-corpo);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* I numeri sono il contenuto principale: hanno una faccia loro, condensata,
+   pensata per essere letta di sbieco mentre qualcuno urla un rilancio. */
+.num {
+  font-family: var(--font-numeri);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.occhiello {
+  font-family: var(--font-numeri);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--smorzato);
+}
+
+.guscio {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 18px 40px;
+}
+
+/* ---------- barra di mercato: l'elemento sempre presente ---------- */
+.barra {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--inchiostro);
+  color: #fff;
+  margin: 0 -18px 16px;
+  padding: 0 18px;
+  border-bottom: 3px solid var(--campo);
+}
+.barra-in {
+  max-width: 1440px;
+  margin: 0 auto;
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  flex-wrap: wrap;
+}
+.barra-cella {
+  padding: 10px 18px 11px;
+  border-right: 1px solid rgba(255, 255, 255, 0.13);
+  min-width: 108px;
+}
+.barra-cella:first-child { padding-left: 0; }
+.barra-cella .occhiello { color: rgba(255, 255, 255, 0.55); }
+.barra-cella .valore { font-size: 26px; line-height: 1.05; }
+.barra-cella .sotto { font-size: 11px; color: rgba(255, 255, 255, 0.5); }
+.barra-marchio {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px 11px 0;
+  font-family: var(--font-numeri);
+  font-weight: 700;
+  font-size: 19px;
+  letter-spacing: -0.02em;
+  border-right: 1px solid rgba(255, 255, 255, 0.13);
+  margin-right: 0;
+}
+.barra-spinta { margin-left: auto; display: flex; align-items: center; gap: 8px; padding: 8px 0; }
+
+/* ---------- griglia ---------- */
+.griglia {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(300px, 0.95fr);
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 1080px) { .griglia { grid-template-columns: 1fr; } }
+
+.scheda {
+  background: var(--superficie);
+  border: 1px solid var(--linea);
+  border-radius: var(--r);
+  box-shadow: var(--ombra);
+}
+.scheda-testa {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--linea);
+  background: var(--superficie-2);
+}
+.scheda-corpo { padding: 14px; }
+
+/* ---------- ricerca ---------- */
+.ricerca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--linea);
+}
+.ricerca input {
+  flex: 1;
+  border: 0;
+  outline: 0;
+  font-size: 21px;
+  font-family: var(--font-numeri);
+  font-weight: 500;
+  background: transparent;
+  color: var(--inchiostro);
+}
+.ricerca input::placeholder { color: #a3acb7; font-weight: 400; }
+.tasto-scorciatoia {
+  border: 1px solid var(--linea);
+  border-radius: var(--r);
+  padding: 2px 6px;
+  font-size: 11px;
+  color: var(--smorzato);
+  background: var(--superficie-2);
+}
+
+.risultati { max-height: 320px; overflow: auto; }
+.riga-gioc {
+  display: grid;
+  grid-template-columns: 34px 1fr auto auto;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--superficie-2);
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border-left: 0; border-right: 0; border-top: 0;
+  font: inherit;
+  color: inherit;
+}
+.riga-gioc:hover, .riga-gioc[data-attiva="true"] { background: var(--campo-chiaro); }
+.riga-gioc[data-venduto="true"] { opacity: 0.42; }
+.pastiglia {
+  font-family: var(--font-numeri);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: var(--r);
+  background: var(--superficie-2);
+  border: 1px solid var(--linea);
+  color: var(--smorzato);
+  white-space: nowrap;
+}
+.nome-gioc { font-weight: 600; }
+.squadra-gioc { color: var(--smorzato); font-size: 12px; }
+
+/* ---------- pannello consiglio ---------- */
+.verdetto {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--r);
+  border: 1px solid;
+  margin-bottom: 14px;
+}
+.verdetto .titolo { font-size: 19px; font-weight: 700; font-family: var(--font-numeri); text-transform: uppercase; letter-spacing: 0.03em; }
+.verdetto .testo { font-size: 13px; }
+.v-affare { background: var(--campo-chiaro); border-color: #a9d4c4; color: #075138; }
+.v-giusto { background: var(--superficie-2); border-color: var(--linea); color: var(--inchiostro); }
+.v-caro, .v-fuoriPiano { background: var(--ambra-chiaro); border-color: #e6cf9c; color: #6f4703; }
+.v-stop { background: var(--rosso-chiaro); border-color: #eab4ad; color: #7d1a12; }
+.v-neutro { background: var(--superficie-2); border-color: var(--linea); color: var(--smorzato); }
+
+.cifre {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+  border: 1px solid var(--linea);
+  border-radius: var(--r);
+  /* niente overflow:hidden — ritagliava l'elenco delle alternative,
+     che deve poter uscire sopra la fascia dei numeri */
+}
+.cifra { padding: 10px 12px; border-right: 1px solid var(--linea); background: var(--superficie); }
+.cifra:last-child { border-right: 0; }
+.cifra .valore { font-size: 27px; line-height: 1.1; }
+.cifra .valore.forte { color: var(--campo); }
+.cifra .valore.limite { color: var(--rosso); }
+.cifra .sotto { font-size: 11px; color: var(--smorzato); }
+
+/* ---------- form aggiudicazione ---------- */
+.aggiudica {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  padding-top: 14px;
+  margin-top: 14px;
+  border-top: 1px dashed var(--linea);
+}
+label.campo { display: flex; flex-direction: column; gap: 4px; }
+input[type="text"], input[type="number"], select {
+  border: 1px solid var(--linea);
+  border-radius: var(--r);
+  padding: 7px 9px;
+  font: inherit;
+  background: var(--superficie);
+  color: var(--inchiostro);
+}
+input[type="number"].prezzo {
+  width: 96px;
+  font-family: var(--font-numeri);
+  font-size: 22px;
+  font-weight: 700;
+  padding: 4px 9px;
+}
+button.azione {
+  background: var(--campo);
+  color: #fff;
+  border: 0;
+  border-radius: var(--r);
+  padding: 10px 18px;
+  font-family: var(--font-numeri);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+button.azione:hover { background: #095a41; }
+button.azione[disabled] { background: #b6bec7; cursor: not-allowed; }
+button.minore {
+  background: transparent;
+  border: 1px solid var(--linea);
+  border-radius: var(--r);
+  padding: 6px 11px;
+  font: inherit;
+  color: var(--smorzato);
+  cursor: pointer;
+}
+button.minore:hover { border-color: var(--smorzato); color: var(--inchiostro); }
+
+:focus-visible { outline: 2px solid var(--dato); outline-offset: 1px; }
+
+/* ---------- squadre ---------- */
+.squadra-riga {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--superficie-2);
+}
+.squadra-riga[data-io="true"] { background: var(--campo-chiaro); }
+.squadra-capo { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.squadra-nome { font-weight: 600; }
+.squadra-crediti { font-size: 20px; }
+.slotini { display: flex; gap: 4px; margin-top: 5px; flex-wrap: wrap; }
+.slotino {
+  font-family: var(--font-numeri);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: 2px;
+  background: var(--superficie-2);
+  border: 1px solid var(--linea);
+  color: var(--smorzato);
+}
+.slotino[data-pieno="true"] { background: var(--campo); border-color: var(--campo); color: #fff; }
+.barretta { height: 3px; background: var(--linea); margin-top: 6px; border-radius: 99px; overflow: hidden; }
+.barretta i { display: block; height: 100%; background: var(--dato); }
+
+/* ---------- tabella piano ---------- */
+table.piano { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.piano th {
+  text-align: right;
+  font-family: var(--font-numeri);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  font-size: 10.5px;
+  color: var(--smorzato);
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--linea);
+  font-weight: 600;
+}
+table.piano th:first-child, table.piano td:first-child { text-align: left; }
+table.piano td { padding: 7px 8px; border-bottom: 1px solid var(--superficie-2); text-align: right; }
+td.pos { color: var(--campo); font-weight: 600; }
+td.neg { color: var(--rosso); font-weight: 600; }
+
+.vuoto { padding: 26px 14px; color: var(--smorzato); text-align: center; font-size: 13px; }
+.nota { color: var(--smorzato); font-size: 12px; line-height: 1.5; }
+
+/* setup */
+.setup-griglia { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.slot-griglia { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+/* ---------- assistente ---------- */
+.conversazione {
+  padding: 14px;
+  max-height: 340px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.turno {
+  padding: 8px 11px;
+  border-radius: var(--r);
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+.t-user {
+  background: var(--inchiostro);
+  color: #fff;
+  align-self: flex-end;
+  max-width: 88%;
+}
+.t-assistant {
+  background: var(--superficie-2);
+  border: 1px solid var(--linea);
+}
+.turno.attesa { color: var(--smorzato); font-style: italic; }
+
+/* =========================================================================
+   TELEFONO E TABLET
+
+   L'asta al telefono non è la stessa asta al portatile: niente tastiera,
+   niente scorciatoie, e una mano sola. Quindi cambia cosa si tocca e cosa
+   si legge, non solo la larghezza delle colonne.
+   ========================================================================= */
+
+.solo-tocco { display: none; }
+
+@media (pointer: coarse) {
+  .solo-tastiera { display: none; }
+  .solo-tocco { display: inline; }
+
+  /* Sotto i 16px iOS ingrandisce la pagina appena tocchi un campo, e ti
+     ritrovi la schermata sbilenca nel mezzo di un rilancio. */
+  input, select, textarea { font-size: 16px !important; }
+
+  /* Bersagli da dito, non da mouse. */
+  button.minore { padding: 9px 13px; }
+  .riga-gioc { padding: 12px 14px; }
+}
+
+@media (max-width: 760px) {
+  .guscio { padding: 0 12px calc(28px + env(safe-area-inset-bottom)); }
+
+  /* La barra diventa una striscia che scorre di lato: i numeri restano
+     grandi invece di rimpicciolirsi fino a non leggersi più. */
+  .barra { margin: 0 -12px 12px; padding: 0; }
+  .barra-in {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 0 12px;
+    padding-left: max(12px, env(safe-area-inset-left));
+  }
+  .barra-in::-webkit-scrollbar { display: none; }
+  .barra-marchio { display: none; }
+  .barra-cella { min-width: 92px; padding: 8px 13px 9px; }
+  .barra-cella .valore { font-size: 22px; }
+  .barra-cella .sotto { font-size: 10px; }
+
+  /* Le schede di navigazione scendono in fondo, dove arriva il pollice. */
+  .barra-spinta {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    margin: 0;
+    z-index: 30;
+    background: var(--inchiostro);
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+    justify-content: space-around;
+    gap: 6px;
+  }
+  .barra-spinta button { flex: 1; text-align: center; padding: 10px 4px; }
+  body { padding-bottom: 62px; }
+
+  .griglia { gap: 12px; }
+  .scheda-corpo { padding: 12px; }
+
+  /* Sei numeri in due colonne restano leggibili; in tre no. */
+  .cifre { grid-template-columns: repeat(2, 1fr); }
+  .cifra { border-bottom: 1px solid var(--linea); }
+  .cifra .valore { font-size: 30px; }
+
+  /* La quotazione di listino è la meno utile: sparisce per prima. */
+  .riga-gioc { grid-template-columns: 40px 1fr auto; }
+  .riga-gioc > .pastiglia.num:last-child { display: none; }
+
+  .ricerca input { font-size: 18px; }
+  .aggiudica { gap: 10px; }
+  .aggiudica label.campo { flex: 1 1 132px; }
+  .aggiudica button.azione { flex: 1 1 100%; padding: 14px; font-size: 17px; }
+  input[type="number"].prezzo { width: 100%; }
+
+  .conversazione { max-height: 260px; }
+  .setup-griglia, .slot-griglia { grid-template-columns: repeat(2, 1fr); }
+  table.piano { font-size: 12px; }
+  table.piano th, table.piano td { padding: 6px 4px; }
+}
+
+@media (max-width: 400px) {
+  .setup-griglia, .slot-griglia { grid-template-columns: 1fr; }
+  .cifre { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* Tablet: due colonne ma più strette, e la barra resta intera. */
+@media (min-width: 761px) and (max-width: 1080px) {
+  .griglia { grid-template-columns: 1fr; }
+  .cifre { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* ---------- elenco al passaggio del mouse ---------- */
+.cifra.con-elenco { position: relative; cursor: help; }
+.cifra.con-elenco::after {
+  content: "";
+  position: absolute;
+  right: 7px;
+  top: 7px;
+  width: 5px;
+  height: 5px;
+  border-radius: 99px;
+  background: var(--dato);
+  opacity: 0.55;
+}
+.elenco {
+  display: none;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 40;
+  width: 288px;
+  max-height: 300px;
+  overflow: auto;
+  padding: 11px 12px;
+  background: var(--superficie);
+  border: 1px solid var(--linea);
+  border-radius: var(--r);
+  box-shadow: 0 6px 22px rgba(15, 20, 26, 0.16);
+  text-align: left;
+}
+.cifra.con-elenco:hover .elenco,
+.cifra.con-elenco:focus-within .elenco { display: block; }
+.elenco-riga {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--superficie-2);
+  font-size: 13px;
+}
+.elenco-riga:last-child { border-bottom: 0; }
+.segno-ko {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 0 4px;
+  border-radius: 2px;
+  background: var(--rosso);
+  color: #fff;
+  font-family: var(--font-numeri);
+  font-size: 10px;
+  font-weight: 700;
+  vertical-align: 1px;
+}
+/* col dito il passaggio del mouse non esiste: l'elenco si apre toccando */
+@media (pointer: coarse) {
+  .cifra.con-elenco:focus .elenco { display: block; }
+}
+
+.interruttore {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--smorzato);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.interruttore input { accent-color: var(--rosso); }
+
+/* ---------- assistente fluttuante ---------- */
+.nuvoletta {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 60;
+  width: 52px;
+  height: 52px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--campo);
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(15, 20, 26, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 140ms ease, background 140ms ease;
+}
+.nuvoletta:hover { background: #095a41; transform: translateY(-1px); }
+.nuvoletta .pallino {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 99px;
+  background: var(--rosso);
+  color: #fff;
+  font-family: var(--font-numeri);
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--carta);
+}
+
+.finestra-assistente {
+  position: fixed;
+  right: 22px;
+  bottom: 86px;
+  z-index: 59;
+  width: 378px;
+  max-width: calc(100vw - 32px);
+  max-height: min(560px, calc(100vh - 130px));
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 10px 34px rgba(15, 20, 26, 0.22);
+  /* chiusa non deve solo sparire: non deve nemmeno rubare i tasti */
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition: opacity 130ms ease, transform 130ms ease, visibility 130ms;
+}
+.finestra-assistente[data-aperta="true"] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+}
+.finestra-assistente .conversazione { flex: 1; max-height: none; }
+
+@media (max-width: 760px) {
+  /* sopra la barra delle schede, che sul telefono sta in fondo */
+  .nuvoletta { bottom: 74px; right: 14px; width: 48px; height: 48px; }
+  .finestra-assistente {
+    right: 10px;
+    left: 10px;
+    bottom: 132px;
+    width: auto;
+    max-height: calc(100vh - 210px);
+  }
+}
+
+.punto {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 99px;
+  margin-right: 7px;
+  vertical-align: 0;
+}
+.punto.q-ottimo { background: var(--campo); }
+.punto.q-buono { background: var(--dato); }
+.punto.q-mediocre { background: var(--linea); }
+
+/* ---------- lista dei liberi ---------- */
+.filtri {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--linea);
+  background: var(--superficie-2);
+}
+.lista-liberi { max-height: min(66vh, 620px); overflow: auto; }
+.lista-liberi .riga-gioc { grid-template-columns: 62px 1fr auto 54px; }
+.prezzo-live { text-align: right; font-size: 17px; color: var(--campo); }
+.segno-rig {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 0 4px;
+  border-radius: 2px;
+  background: var(--dato);
+  color: #fff;
+  font-family: var(--font-numeri);
+  font-size: 10px;
+  font-weight: 700;
+  vertical-align: 1px;
+}
+@media (max-width: 760px) {
+  .lista-liberi .riga-gioc { grid-template-columns: 56px 1fr 48px; }
+  .lista-liberi .riga-gioc > .squadra-gioc:last-of-type { display: none; }
+}
+
+.segno-rig2, .segno-piaz {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 0 4px;
+  border-radius: 2px;
+  font-family: var(--font-numeri);
+  font-size: 10px;
+  font-weight: 700;
+  vertical-align: 1px;
+  border: 1px solid var(--dato);
+  color: var(--dato);
+  background: transparent;
+}
+
+.segno-stima {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 0 4px;
+  border-radius: 2px;
+  font-family: var(--font-numeri);
+  font-size: 10px;
+  font-weight: 600;
+  vertical-align: 1px;
+  border: 1px dashed var(--smorzato);
+  color: var(--smorzato);
+}
+
+/* ---------- tabella dello storico ---------- */
+table.storico { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+table.storico th {
+  text-align: right;
+  font-family: var(--font-numeri);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--smorzato);
+  padding: 4px 7px;
+  border-bottom: 1px solid var(--linea);
+}
+table.storico th:first-child, table.storico td:first-child { text-align: left; }
+table.storico td { padding: 5px 7px; border-bottom: 1px solid var(--superficie-2); text-align: right; }
+table.storico tbody tr:first-child td { font-weight: 600; }
+
+/* ---------- ruoli del giocatore ---------- */
+/* In Mantra un giocatore ne ricopre fino a tre e cambiano il suo valore:
+   vanno letti tutti, col codice accanto al nome per esteso. */
+.ruoli-gioc {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 7px 0 5px;
+}
+.ruolo-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 2px 8px 3px;
+  border: 1px solid var(--campo);
+  border-radius: var(--r);
+  background: var(--campo-chiaro);
+  color: #075138;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.ruolo-chip strong {
+  font-family: var(--font-numeri);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* ---------- rose di tutti ---------- */
+.rose-griglia {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 1px;
+  background: var(--linea);
+}
+.rosa-colonna { background: var(--superficie); display: flex; flex-direction: column; }
+.rosa-colonna[data-io="true"] { background: var(--campo-chiaro); }
+.rosa-testa {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--linea);
+  background: var(--superficie-2);
+  position: sticky;
+  top: 0;
+}
+.rosa-colonna[data-io="true"] .rosa-testa { background: #d6ece2; }
+.rosa-riga { border-bottom: 1px solid var(--superficie-2); }
+.rosa-voce {
+  display: grid;
+  grid-template-columns: 46px 1fr auto;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  padding: 6px 12px;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.rosa-voce:hover { background: rgba(29, 78, 137, 0.08); }
+.rosa-voce .num { font-size: 15px; }
+.rosa-modifica { padding: 9px 12px; background: var(--superficie-2); }
+.rosa-piede {
+  margin-top: auto;
+  padding: 8px 12px;
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--linea);
+}
+@media (max-width: 760px) {
+  .rose-griglia { grid-template-columns: 1fr; }
+  .rosa-testa { position: static; }
+}
+
+/* ---------- titolarità ---------- */
+.segno-tit, .segno-ball {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 0 4px;
+  border-radius: 2px;
+  font-family: var(--font-numeri);
+  font-size: 10px;
+  font-weight: 700;
+  vertical-align: 1px;
+}
+.segno-tit { background: var(--campo); color: #fff; }
+.segno-ball { background: transparent; border: 1px solid var(--ambra); color: var(--ambra); }
+
+.fascia-tit {
+  padding: 7px 12px;
+  border-radius: var(--r);
+  border: 1px solid;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+.fascia-tit.t-titolare { background: var(--campo-chiaro); border-color: #a9d4c4; color: #075138; }
+.fascia-tit.t-ballottaggio { background: var(--ambra-chiaro); border-color: #e6cf9c; color: #6f4703; }
+.fascia-tit.t-fuori { background: var(--rosso-chiaro); border-color: #eab4ad; color: #7d1a12; }
